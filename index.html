@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Fondo de Pensiones</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#1C42E8',
+                            yellow: '#F0D224',
+                            mediumBlue: '#05297A',
+                            darkBlue: '#081754',
+                            lightBlue: '#1CA8F7', // Principal
+                            beige: '#EEE8E3',
+                            white: '#FFFFFF',
+                            lightGrey: '#C9C9C9',
+                            grey: '#8C8C8C',
+                            darkGrey: '#4A4A4A',
+                            black: '#000000'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PapaParse for CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Phosphor Icons for UI elements -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* Estilos personalizados para scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #1CA8F7; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #05297A; }
+        
+        .tab-active { border-bottom-width: 4px; border-color: #F0D224; color: #FFFFFF; font-weight: bold; }
+        .tab-inactive { color: #C9C9C9; }
+        .tab-inactive:hover { color: #FFFFFF; }
+        
+        /* Ocultar elementos */
+        .hidden { display: none !important; }
+        
+        /* Modal Blur Effect */
+        #modal-backdrop { backdrop-filter: blur(4px); }
+        
+        /* Table Row Hover */
+        tbody tr:hover { background-color: #EEE8E3; transition: background-color 0.2s; }
+    </style>
+</head>
+<body class="bg-brand-beige min-h-screen flex flex-col font-sans text-brand-darkGrey">
+
+    <!-- Loading Overlay -->
+    <div id="loader" class="fixed inset-0 bg-brand-darkBlue bg-opacity-90 z-50 flex flex-col items-center justify-center text-white transition-opacity duration-300">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-brand-lightBlue mb-4"></div>
+        <h2 class="text-xl font-semibold">Cargando datos del sistema...</h2>
+        <p class="text-brand-lightGrey mt-2 text-sm">Conectando con Google Sheets</p>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-brand-darkBlue text-white shadow-lg z-10 sticky top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <svg width="200" height="40" viewBox="0 0 556 74" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-10 w-auto">
+                        <g clip-path="url(#clip0_6438_19623)">
+                            <path d="M340.339 56.9215C326.007 54.7744 316.725 46.2848 314.584 33.7563C312.425 21.1261 317.999 9.12967 329.538 3.27804C346.526 -5.33769 365.356 3.90738 369.557 20.7765C364.251 20.5466 359.081 23.1321 355.112 16.3239C351.507 10.14 341.64 9.04154 334.756 12.5317C327.516 16.2024 323.359 25.2029 325.435 32.7156C327.817 41.3329 335.019 47.2783 343.336 46.141C347.458 45.5774 352.269 43.6066 354.943 40.6317C357.89 37.3535 360.491 35.9959 364.558 36.4754C366.024 36.6483 367.527 36.5032 369.032 36.5032C367.947 48.1971 355.691 56.9615 340.339 56.9215Z" fill="white"/>
+                            <path d="M139.649 0.99712C140.991 1.52433 142.462 1.85043 142.733 2.60604C149.032 20.2229 155.201 37.8862 161.668 56.324C158.763 56.324 156.484 56.1432 154.246 56.3698C151.452 56.6527 149.704 55.7662 149.338 52.8772C148.68 47.6883 145.707 45.9677 140.735 46.7753C138.952 47.065 137.058 47.0137 135.256 46.7867C129.236 46.0286 124.453 46.8865 123.587 54.2737C123.495 55.0548 121.796 56.1223 120.76 56.2259C118.014 56.5003 115.222 56.3189 111.808 56.3189C116.335 43.5057 120.629 31.348 124.927 19.1914C126.197 15.5986 127.991 12.0989 128.637 8.39811C129.745 2.05372 133.091 -0.250896 139.649 0.99712ZM133.692 25.0731C132.532 28.6068 131.372 32.1405 130.124 35.9415C134.789 35.9415 138.865 35.9415 143.548 35.9415C141.302 29.5589 139.21 23.6148 136.778 16.7038C135.546 20.0079 134.739 22.1736 133.692 25.0731Z" fill="white"/>
+                            <path d="M455.27 41.9795C451.179 55.7597 442.311 59.4374 426.122 54.1697C426.122 60.5469 426.122 66.8134 426.122 73.4445C422.701 73.4445 419.628 73.4445 415.834 73.4445C415.834 64.5042 415.834 55.4177 415.834 46.3312C415.834 37.1863 415.834 28.0415 415.834 18.3725C419.813 18.9475 424.038 15.9689 426.926 21.0428C433.682 16.507 440.811 16.0785 447.706 20.7997C455.046 25.8251 456.511 33.2843 455.27 41.9795ZM440.23 45.9973C445.267 42.2099 446.775 37.408 444.393 32.7385C442.214 28.4659 437.6 26.3298 433.182 27.5484C427.696 29.0617 424.769 34.2847 426.216 39.9769C427.683 45.7434 432.698 48.1564 440.23 45.9973Z" fill="white"/>
+                            <path d="M490.404 54.4598C483.514 58.0816 477.036 57.7738 470.072 53.6449C470.072 60.4415 470.072 66.7611 470.072 73.4462C466.301 73.4462 463.09 73.4462 459.545 73.4462C459.545 55.2636 459.545 37.0749 459.545 18.4023C463.415 18.8683 467.777 15.9973 470.642 20.9883C479.975 15.384 490.289 17.0381 495.8 25.0231C502.186 34.2759 499.963 47.0509 490.404 54.4598ZM487.946 42.0115C490.778 33.1503 485.488 25.714 477.499 27.3661C472.903 28.3164 470.261 31.2707 469.68 35.836C469.075 40.5963 470.979 44.3083 475.335 46.4385C479.443 48.4477 483.72 47.0191 487.946 42.0115Z" fill="white"/>
+                            <path d="M37.7244 29.6181C41.1263 40.6172 37.9386 50.0455 29.494 54.7446C21.4336 59.2299 10.6506 57.4554 4.92336 50.5078C-0.30202 44.1689 -1.46369 37.0061 1.89818 29.4883C4.98622 22.5828 10.4405 18.5083 18.1333 18.0058C27.0582 17.4228 33.4997 21.3497 37.7244 29.6181Z" fill="#F6D217"/>
+                            <path d="M263.449 54.7651C254.342 48.2139 251.37 38.5338 255.302 29.1936C258.854 20.7559 267.752 16.2697 277.506 17.999C287.468 19.7655 293.721 28.9966 292.583 40.7901C283.26 40.7901 273.874 40.7901 264.361 40.7901C266.384 47.6351 273.222 50.2065 278.486 46.5145C283.504 42.9946 284.505 42.8009 291.6 43.9758C288.639 55.3438 276.922 59.9563 263.449 54.7651ZM275.434 32.1856C277.296 32.1856 279.159 32.1856 281.452 32.1856C277.047 25.1303 269.608 25.231 265.026 32.1857C268.42 32.1857 271.462 32.1857 275.434 32.1856Z" fill="white"/>
+                            <path d="M534.258 43.4405C536.487 43.4406 538.302 43.4406 540.164 43.4406C538.487 52.9373 528.752 58.6725 517.963 56.7687C507.552 54.9317 500.625 44.9056 502.359 34.1841C504.162 23.0364 514.319 16.0109 525.858 17.9304C536.11 19.6358 542.657 29.4148 540.939 40.8794C531.742 40.8794 522.485 40.8794 513.153 40.8794C514.857 48.1351 522.654 50.3353 528.291 45.6864C529.76 44.4746 531.973 44.1645 534.258 43.4405ZM515.198 32.1428C520.06 32.1428 524.922 32.1428 530.286 32.1428C527.91 27.6029 524.44 26.2051 520.777 27.1507C518.391 27.7668 516.488 30.2555 515.198 32.1428Z" fill="white"/>
+                            <path d="M392.081 56.946C380.231 56.2646 372.113 47.8169 372.402 36.9277C372.689 26.0933 381.155 17.663 391.854 17.5557C402.772 17.4463 411.607 25.9985 411.869 36.9292C412.125 47.6331 403.792 56.2554 392.081 56.946ZM390.895 46.9124C398.091 46.5626 402.009 42.3974 401.215 35.9422C400.521 30.3066 395.783 26.7536 390.204 27.8771C385.972 28.7294 383.608 31.575 382.989 35.7526C382.214 40.9888 384.377 44.2182 390.895 46.9124Z" fill="white"/>
+                            <path d="M192.921 20.6568C200.76 16.3858 208.245 16.3166 215.301 21.3537C222.119 26.2208 224.21 33.2923 222.784 41.212C221.367 49.0871 216.482 54.2388 208.663 56.3718C199.844 58.7776 190.318 54.5788 186.268 46.5578C181.654 37.4181 184.074 27.6373 192.921 20.6568ZM195.176 41.1043C198.426 46.5846 202.75 48.3158 207.509 46.0418C212.218 43.7918 214.272 38.2386 212.208 33.338C210.312 28.836 205.278 26.5816 200.602 28.1402C195.898 29.7082 193.661 34.5589 195.176 41.1043Z" fill="white"/>
+                            <path d="M165.561 37.9461C165.561 34.4692 165.561 31.4886 165.561 28.1722C163.532 27.9872 161.759 27.8257 159.56 27.6253C159.56 24.807 159.56 21.9152 159.56 18.5779C161.207 18.3736 163.104 18.1383 164.943 17.9101C168.138 2.52085 170.356 0.412293 182.747 1.26176C182.747 4.28079 182.747 7.33533 182.747 10.8047C178.242 10.5788 175.067 11.949 176.486 17.8485C178.306 18.0336 180.376 18.2442 182.782 18.4889C182.782 21.4737 182.782 24.3623 182.782 27.5787C180.771 27.733 178.83 27.8818 176.335 28.0733C176.335 37.2611 176.335 46.4933 176.335 56.0202C172.545 56.0202 169.309 56.0202 165.561 56.0202C165.561 50.0169 165.561 44.2296 165.561 37.9461Z" fill="white"/>
+                            <path d="M545.363 7.10291C545.363 4.98572 545.363 3.34527 545.363 1.34961C548.938 1.34961 552.168 1.34961 555.755 1.34961C555.755 19.435 555.755 37.6519 555.755 56.1C552.46 56.1 549.197 56.1 545.363 56.1C545.363 39.7756 545.363 23.6776 545.363 7.10291Z" fill="white"/>
+                            <path d="M231.177 18.1908C234.519 18.2788 238.146 16.9843 238.238 20.9426C242.581 19.7823 246.868 18.6368 251.803 17.3184C251.803 21.6209 251.803 24.6918 251.803 28.553C249.955 28.553 248.037 28.4951 246.124 28.5638C240.188 28.7769 238.126 30.8033 238.017 36.849C237.903 43.1501 237.992 49.4548 237.992 56.0465C234.293 56.0465 230.888 56.0465 227.187 56.0465C227.187 44.133 227.106 32.5105 227.34 20.8943C227.359 19.9708 229.552 19.091 231.177 18.1908Z" fill="white"/>
+                            <path d="M68.8564 42.9576C66.3853 36.6775 67.4424 31.9964 71.7758 28.8347C75.5537 26.0783 81.0808 26.2679 84.7851 29.2809C88.5819 32.3691 89.6915 37.754 87.4644 42.4041C83.7905 50.0749 72.8549 50.1554 68.8564 42.9576Z" fill="#F6D219"/>
+                            <path d="M57.0612 27.5603C63.4355 31.0671 65.58 36.3009 63.173 41.7436C60.9169 46.8451 55.0533 49.5034 49.9314 47.7468C44.578 45.9108 41.7067 40.1766 43.2356 34.3748C44.6923 28.8469 49.6044 26.3017 57.0612 27.5603Z" fill="#F6D219"/>
+                        </g>
+                        <defs>
+                            <clipPath id="clip0_6438_19623"><rect width="556" height="74" fill="white"/></clipPath>
+                        </defs>
+                    </svg>
+                </div>
+                
+                <!-- Dynamic Header Control -->
+                <div id="header-controls" class="flex-1 flex justify-end items-center px-6">
+                    <!-- Event Dropdown (Tab 1) -->
+                    <div id="control-tab1" class="w-64 relative">
+                        <select id="event-selector" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-brand-lightBlue focus:border-brand-lightBlue sm:text-sm rounded-md text-brand-darkGrey bg-white shadow-sm font-medium">
+                            <option value="ALL">Todos los Eventos</option>
+                            <!-- Options populated by JS -->
+                        </select>
+                    </div>
+                    
+                    <!-- Search NSS (Tab 2) -->
+                    <div id="control-tab2" class="w-full max-w-md relative hidden">
+                        <div class="relative flex items-center w-full h-10 rounded-md focus-within:shadow-lg bg-white overflow-hidden shadow-sm">
+                            <div class="grid place-items-center h-full w-12 text-brand-grey">
+                                <i class="ph ph-magnifying-glass text-xl"></i>
+                            </div>
+                            <input
+                            class="peer h-full w-full outline-none text-sm text-brand-darkGrey pr-2"
+                            type="text"
+                            id="search-nss-input"
+                            placeholder="Buscar por NSS..." />
+                            <button id="btn-search" class="bg-brand-lightBlue hover:bg-brand-blue text-white px-4 h-full font-medium transition-colors">Buscar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex space-x-8 -mb-px overflow-x-auto">
+                <button onclick="switchTab(1)" id="tab-btn-1" class="tab-active py-3 px-1 border-b-2 text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="ph ph-chart-pie-slice text-lg"></i> Cifras Generales
+                </button>
+                <button onclick="switchTab(2)" id="tab-btn-2" class="tab-inactive py-3 px-1 border-b-2 border-transparent text-sm font-medium transition-colors flex items-center gap-2">
+                    <i class="ph ph-users text-lg"></i> Detalle por Trabajador
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- ======================= TAB 1: DASHBOARD ======================= -->
+        <div id="view-tab1" class="space-y-6">
+            
+            <!-- Top Panels -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Panel 1: Universo Total -->
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-brand-lightBlue flex items-center gap-4">
+                    <div class="p-3 bg-blue-50 rounded-lg text-brand-lightBlue">
+                        <i class="ph ph-globe-hemisphere-west text-3xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-brand-grey uppercase tracking-wide">Universo Total (NSS)</p>
+                        <h3 id="panel-universo" class="text-3xl font-bold text-brand-darkBlue mt-1">0</h3>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Saldo Liquidado -->
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500 flex items-center gap-4 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 opacity-10 text-green-500 transform translate-x-4 -translate-y-4">
+                        <i class="ph ph-check-circle text-8xl"></i>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-lg text-green-600 z-10">
+                        <i class="ph ph-money text-3xl"></i>
+                    </div>
+                    <div class="z-10">
+                        <p class="text-sm font-medium text-brand-grey uppercase tracking-wide">Saldo Liquidado</p>
+                        <h3 id="panel-liquidado" class="text-3xl font-bold text-green-600 mt-1">0</h3>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Sin Disponer -->
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-500 flex items-center gap-4 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 opacity-10 text-red-500 transform translate-x-4 -translate-y-4">
+                        <i class="ph ph-warning-circle text-8xl"></i>
+                    </div>
+                    <div class="p-3 bg-red-50 rounded-lg text-red-600 z-10">
+                        <i class="ph ph-x-circle text-3xl"></i>
+                    </div>
+                    <div class="z-10">
+                        <p class="text-sm font-medium text-brand-grey uppercase tracking-wide">Sin Disponer</p>
+                        <h3 id="panel-sindisponer" class="text-3xl font-bold text-red-600 mt-1">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Charts (Doughnuts) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h4 class="text-lg font-semibold text-brand-darkBlue mb-4 flex items-center gap-2">
+                        <i class="ph ph-file-text text-brand-lightBlue"></i> Resolución Cargada
+                    </h4>
+                    <div class="h-64 relative w-full flex justify-center">
+                        <canvas id="chart-resolucion"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h4 class="text-lg font-semibold text-brand-darkBlue mb-4 flex items-center gap-2">
+                        <i class="ph ph-phone-call text-brand-lightBlue"></i> Estatus de Contacto
+                    </h4>
+                    <div class="h-64 relative w-full flex justify-center">
+                        <canvas id="chart-contacto"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Chart (Horizontal Bar) -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h4 class="text-lg font-semibold text-brand-darkBlue mb-4 flex items-center gap-2">
+                    <i class="ph ph-chart-bar-horizontal text-brand-lightBlue"></i> Distribución de Saldos
+                </h4>
+                <div class="h-72 relative w-full">
+                    <canvas id="chart-distribucion"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 2: DETALLE TABLA ======================= -->
+        <div id="view-tab2" class="hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-md overflow-hidden flex flex-col">
+                <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-brand-darkBlue">Directorio de Trabajadores</h3>
+                    <div class="text-sm text-brand-grey" id="table-info">Mostrando 0 resultados</div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                        <thead class="bg-brand-darkBlue text-white">
+                            <tr>
+                                <th scope="col" class="px-4 py-3 text-left font-medium tracking-wider whitespace-nowrap cursor-pointer hover:bg-brand-mediumBlue select-none transition-colors" onclick="sortTable(0)">
+                                    <div class="flex items-center gap-1">Evento <i id="sort-icon-0" class="sort-icon ph ph-arrows-down-up text-gray-400"></i></div>
+                                </th>
+                                <th scope="col" class="px-4 py-3 text-left font-medium tracking-wider whitespace-nowrap cursor-pointer hover:bg-brand-mediumBlue select-none transition-colors" onclick="sortTable(1)">
+                                    <div class="flex items-center gap-1">NSS <i id="sort-icon-1" class="sort-icon ph ph-arrows-down-up text-gray-400"></i></div>
+                                </th>
+                                <th scope="col" class="px-4 py-3 text-left font-medium tracking-wider whitespace-nowrap cursor-pointer hover:bg-brand-mediumBlue select-none transition-colors" onclick="sortTable(2)">
+                                    <div class="flex items-center gap-1">Nombre <i id="sort-icon-2" class="sort-icon ph ph-arrows-down-up text-gray-400"></i></div>
+                                </th>
+                                <th scope="col" class="px-4 py-3 text-left font-medium tracking-wider whitespace-nowrap cursor-pointer hover:bg-brand-mediumBlue select-none transition-colors" onclick="sortTable(11)">
+                                    <div class="flex items-center gap-1">Resolución <i id="sort-icon-11" class="sort-icon ph ph-arrows-down-up text-gray-400"></i></div>
+                                </th>
+                                <th scope="col" class="px-4 py-3 text-left font-medium tracking-wider whitespace-nowrap cursor-pointer hover:bg-brand-mediumBlue select-none transition-colors" onclick="sortTable(18)">
+                                    <div class="flex items-center gap-1">Saldo Total <i id="sort-icon-18" class="sort-icon ph ph-arrows-down-up text-gray-400"></i></div>
+                                </th>
+                                <th scope="col" class="px-4 py-3 text-left font-medium tracking-wider whitespace-nowrap cursor-pointer hover:bg-brand-mediumBlue select-none transition-colors" onclick="sortTable(20)">
+                                    <div class="flex items-center gap-1">Estado <i id="sort-icon-20" class="sort-icon ph ph-arrows-down-up text-gray-400"></i></div>
+                                </th>
+                                <th scope="col" class="px-4 py-3 text-center font-medium tracking-wider whitespace-nowrap">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Filas generadas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="bg-white px-6 py-4 flex items-center justify-end border-t border-gray-200">
+                    <div class="flex items-center gap-6">
+                        <p class="text-sm text-gray-700" id="pagination-info">
+                            Mostrando <span class="font-medium">1</span> a <span class="font-medium">15</span> de <span class="font-medium">--</span> resultados
+                        </p>
+                        <div class="flex gap-2">
+                            <button id="btn-prev" class="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 bg-white text-brand-darkBlue font-bold text-xl hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-lightBlue">
+                                &lt;
+                            </button>
+                            <button id="btn-next" class="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 bg-white text-brand-darkBlue font-bold text-xl hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-lightBlue">
+                                &gt;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ======================= MODAL: DETALLE TRABAJADOR ======================= -->
+    <div id="worker-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div id="modal-backdrop" class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0 bg-gray-500 bg-opacity-75 transition-opacity">
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            
+            <div class="inline-block align-bottom bg-brand-beige rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl w-full border border-gray-200">
+                
+                <!-- Modal Header -->
+                <div class="bg-brand-darkBlue px-6 py-4 flex justify-between items-center text-white">
+                    <h3 class="text-xl font-semibold flex items-center gap-2" id="modal-title">
+                        <i class="ph ph-identification-card text-2xl text-brand-lightBlue"></i> Expediente del Trabajador
+                    </h3>
+                    <button id="btn-close-modal" class="text-gray-300 hover:text-white transition-colors focus:outline-none">
+                        <i class="ph ph-x text-2xl"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="px-6 py-6 pb-8">
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Panel 1: Datos Personales (Span 2 cols on lg) -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white rounded-lg shadow border border-gray-100 p-5">
+                                <h4 class="text-md font-bold text-brand-mediumBlue border-b pb-2 mb-4 flex items-center gap-2">
+                                    <i class="ph ph-user"></i> Datos Personales y Registro
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 text-sm">
+                                    <div><p class="text-brand-grey text-xs uppercase">Nombre Completo</p><p id="mdl-nombre" class="font-semibold text-gray-800">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">NSS</p><p id="mdl-nss" class="font-semibold text-gray-800 font-mono">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Evento</p><p id="mdl-evento" class="font-medium text-gray-800">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Edad</p><p id="mdl-edad" class="font-medium text-gray-800">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Régimen</p><p id="mdl-regimen" class="font-medium text-gray-800">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Actividad</p><p id="mdl-actividad" class="font-medium text-gray-800">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Semanas Cotizadas</p><p id="mdl-semanas" class="font-medium text-gray-800">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Afiliación</p><p id="mdl-afiliacion" class="font-medium text-gray-800">-</p></div>
+                                    <div class="md:col-span-2 bg-gray-50 p-3 rounded mt-2">
+                                        <div class="grid grid-cols-3 gap-4">
+                                            <div><p class="text-brand-grey text-xs uppercase">Expediente</p><p id="mdl-expediente" class="font-medium text-sm">-</p></div>
+                                            <div><p class="text-brand-grey text-xs uppercase">Marca</p><p id="mdl-marca" class="font-medium text-sm">-</p></div>
+                                            <div><p class="text-brand-grey text-xs uppercase">Descripción</p><p id="mdl-descripcion" class="font-medium text-sm">-</p></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column (Panels 2 & 3 & Status) -->
+                        <div class="space-y-6">
+                            
+                            <!-- Panel 2: Datos Financieros/Pensión -->
+                            <div class="bg-white rounded-lg shadow border border-gray-100 p-5">
+                                <h4 class="text-md font-bold text-brand-mediumBlue border-b pb-2 mb-4 flex items-center gap-2">
+                                    <i class="ph ph-bank"></i> Resolución y Saldo
+                                </h4>
+                                <div class="space-y-3 text-sm">
+                                    <div><p class="text-brand-grey text-xs uppercase">Resolución</p>
+                                        <span id="mdl-resolucion" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">-</span>
+                                    </div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Saldo Total</p><p id="mdl-saldo" class="font-bold text-lg text-green-600">-</p></div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div><p class="text-brand-grey text-xs uppercase">Tipo Seguro</p><p id="mdl-seguro" class="font-medium text-gray-800 truncate">-</p></div>
+                                        <div><p class="text-brand-grey text-xs uppercase">Tipo Pensión</p><p id="mdl-pension" class="font-medium text-gray-800 truncate">-</p></div>
+                                    </div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Rango Saldo</p><p id="mdl-rango" class="font-medium text-gray-800">-</p></div>
+                                    <div><p class="text-brand-grey text-xs uppercase">Subcuenta Devueltas</p><p id="mdl-subcuenta" class="font-medium text-gray-800 text-xs">-</p></div>
+                                </div>
+                            </div>
+
+                            <!-- Panel 3: Ubicación -->
+                            <div class="bg-white rounded-lg shadow border border-gray-100 p-5">
+                                <h4 class="text-md font-bold text-brand-mediumBlue border-b pb-2 mb-4 flex items-center gap-2">
+                                    <i class="ph ph-map-pin"></i> Ubicación
+                                </h4>
+                                <div class="grid grid-cols-2 gap-y-3 gap-x-2 text-sm">
+                                    <div class="col-span-2"><p class="text-brand-grey text-xs uppercase">Estado</p><p id="mdl-estado" class="font-semibold text-gray-800">-</p></div>
+                                    <div class="col-span-2"><p class="text-brand-grey text-xs uppercase">Municipio</p><p id="mdl-municipio" class="font-medium text-gray-800">-</p></div>
+                                    <div class="col-span-2 mt-1 pt-2 border-t border-dashed border-gray-200">
+                                        <p class="text-brand-grey text-xs uppercase mb-1">Estructura Operativa</p>
+                                    </div>
+                                    <div><p class="text-brand-grey text-xs">División</p><p id="mdl-division" class="font-medium text-gray-800 truncate text-xs">-</p></div>
+                                    <div><p class="text-brand-grey text-xs">Región Fin.</p><p id="mdl-region" class="font-medium text-gray-800 truncate text-xs">-</p></div>
+                                    <div><p class="text-brand-grey text-xs">Coordinación</p><p id="mdl-coordinacion" class="font-medium text-gray-800 truncate text-xs">-</p></div>
+                                    <div><p class="text-brand-grey text-xs">Tienda AP</p><p id="mdl-tienda" class="font-medium text-gray-800 truncate text-xs">-</p></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Bottom Right Indicators (Absolute positioned for visual effect or flex end) -->
+                    <div class="mt-6 pt-4 border-t border-gray-300 flex flex-col sm:flex-row justify-end gap-4">
+                        <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200">
+                            <div id="icon-contacto" class="p-2 rounded-full bg-gray-100 text-gray-500"><i class="ph ph-phone text-xl"></i></div>
+                            <div>
+                                <p class="text-xs text-brand-grey uppercase">Estatus Contacto</p>
+                                <p id="mdl-status-contacto" class="font-bold text-sm text-gray-800">-</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200">
+                            <div id="icon-servicio" class="p-2 rounded-full bg-gray-100 text-gray-500"><i class="ph ph-briefcase text-xl"></i></div>
+                            <div>
+                                <p class="text-xs text-brand-grey uppercase">Estatus Servicio</p>
+                                <p id="mdl-status-servicio" class="font-bold text-sm text-gray-800">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Data sources
+        const URL_TAB1 = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSFEVqy0HHCPnr6tyeDehC9YA5rKJSiYodynDawy4qfOwhuqus5Ax1lAbOu3r9ySTLF9uEBRaKr-zw-/pub?gid=0&single=true&output=csv';
+        const URL_TAB2 = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSFEVqy0HHCPnr6tyeDehC9YA5rKJSiYodynDawy4qfOwhuqus5Ax1lAbOu3r9ySTLF9uEBRaKr-zw-/pub?gid=1636175387&single=true&output=csv';
+
+        // State variables
+        let appState = {
+            currentTab: 1,
+            dataTab1: [],
+            dataTab2: [],
+            filteredTab1: [],
+            filteredTab2: [],
+            eventsList: [],
+            currentEvent: 'ALL',
+            searchQuery: '',
+            pagination: {
+                page: 1,
+                limit: 15,
+                total: 0
+            },
+            sort: { column: null, direction: 'asc' },
+            charts: {
+                resolucion: null,
+                contacto: null,
+                distribucion: null
+            }
+        };
+
+        // Custom colors for charts
+        const colors = {
+            blue: '#1C42E8',
+            yellow: '#F0D224',
+            lightBlue: '#1CA8F7',
+            darkBlue: '#081754',
+            green: '#22c55e',
+            red: '#ef4444',
+            grey: '#8C8C8C'
+        };
+
+        // --- Initialization ---
+        async function initApp() {
+            try {
+                // Fetch both CSVs concurrently
+                const [res1, res2] = await Promise.all([
+                    fetchCSV(URL_TAB1),
+                    fetchCSV(URL_TAB2)
+                ]);
+
+                // Store data (skip header row if necessary, PapaParse usually handles it if we use header:false and slice(1))
+                // Looking at typical GSheets CSV exports, first row is headers. We use header: false to use indices.
+                appState.dataTab1 = res1.data.slice(1).filter(row => row.length > 5 && row[0]); // Basic cleanup
+                appState.dataTab2 = res2.data.slice(1).filter(row => row.length > 5 && row[1]); // Ensure NSS exists
+
+                // Extract and sort events from Tab 1
+                const events = new Set();
+                appState.dataTab1.forEach(row => { if(row[0]) events.add(Number(row[0])); });
+                appState.eventsList = Array.from(events).sort((a, b) => a - b);
+                
+                populateEventDropdown();
+                
+                // Hide loader
+                document.getElementById('loader').classList.add('opacity-0');
+                setTimeout(() => document.getElementById('loader').classList.add('hidden'), 300);
+
+                // Initial Render
+                updateDashboard();
+                updateTable();
+
+            } catch (error) {
+                console.error("Error loading data:", error);
+                document.querySelector('#loader h2').innerText = "Error cargando datos";
+                document.querySelector('#loader p').innerText = "Por favor, verifica tu conexión o los enlaces CSV.";
+            }
+        }
+
+        function fetchCSV(url) {
+            return new Promise((resolve, reject) => {
+                Papa.parse(url, {
+                    download: true,
+                    header: false,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        resolve(results);
+                    },
+                    error: function(err) {
+                        reject(err);
+                    }
+                });
+            });
+        }
+
+        // --- UI Interactions ---
+
+        function switchTab(tabIndex) {
+            appState.currentTab = tabIndex;
+            
+            // Buttons styling
+            document.getElementById('tab-btn-1').className = tabIndex === 1 ? 'tab-active py-3 px-1 border-b-2 text-sm font-medium transition-colors flex items-center gap-2' : 'tab-inactive py-3 px-1 border-b-2 border-transparent text-sm font-medium transition-colors flex items-center gap-2';
+            document.getElementById('tab-btn-2').className = tabIndex === 2 ? 'tab-active py-3 px-1 border-b-2 text-sm font-medium transition-colors flex items-center gap-2' : 'tab-inactive py-3 px-1 border-b-2 border-transparent text-sm font-medium transition-colors flex items-center gap-2';
+            
+            // View visibility
+            if(tabIndex === 1) {
+                document.getElementById('view-tab1').classList.remove('hidden');
+                document.getElementById('view-tab2').classList.add('hidden');
+                document.getElementById('control-tab1').classList.remove('hidden');
+                document.getElementById('control-tab2').classList.add('hidden');
+            } else {
+                document.getElementById('view-tab1').classList.add('hidden');
+                document.getElementById('view-tab2').classList.remove('hidden');
+                document.getElementById('control-tab1').classList.add('hidden');
+                document.getElementById('control-tab2').classList.remove('hidden');
+                // Ensure table is rendered properly if layout changed
+                updateTable();
+            }
+        }
+
+        function populateEventDropdown() {
+            const select = document.getElementById('event-selector');
+            appState.eventsList.forEach(ev => {
+                const option = document.createElement('option');
+                option.value = ev;
+                option.text = `Evento ${ev}`;
+                select.appendChild(option);
+            });
+
+            select.addEventListener('change', (e) => {
+                appState.currentEvent = e.target.value;
+                updateDashboard();
+            });
+        }
+
+        // --- Tab 1: Dashboard Logic ---
+
+        function updateDashboard() {
+            // Filter data based on selected event
+            if (appState.currentEvent === 'ALL') {
+                appState.filteredTab1 = appState.dataTab1;
+            } else {
+                appState.filteredTab1 = appState.dataTab1.filter(row => row[0] == appState.currentEvent);
+            }
+
+            const data = appState.filteredTab1;
+
+            // Update Panels
+            // Col B is NSS (Universe count)
+            const countUniverso = data.length;
+            
+            // Col E (index 4): "SALDO LIQUIDADO"
+            const countLiquidado = data.filter(row => row[4] && row[4].toUpperCase().includes('SALDO LIQUIDADO')).length;
+            
+            // Col D (index 3): "SIN DISPONER"
+            const countSinDisponer = data.filter(row => row[3] && row[3].toUpperCase().includes('SIN DISPONER')).length;
+
+            animateValue("panel-universo", 0, countUniverso, 1000);
+            animateValue("panel-liquidado", 0, countLiquidado, 1000);
+            animateValue("panel-sindisponer", 0, countSinDisponer, 1000);
+
+            // Update Charts
+            renderChartResolucion(data);
+            renderChartContacto(data);
+            renderChartDistribucion(data);
+        }
+
+        // Helper for number animation
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            if (start === end) { obj.innerHTML = end.toLocaleString(); return; }
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString();
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    obj.innerHTML = end.toLocaleString();
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function renderChartResolucion(data) {
+            // Col F (index 5)
+            let cargada = 0, noCargada = 0;
+            data.forEach(row => {
+                const val = row[5] ? row[5].trim().toUpperCase() : '';
+                if(val === 'CARGADA') cargada++;
+                else if(val === 'NO CARGADA') noCargada++;
+            });
+
+            const ctx = document.getElementById('chart-resolucion').getContext('2d');
+            if(appState.charts.resolucion) appState.charts.resolucion.destroy();
+
+            appState.charts.resolucion = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cargada', 'No Cargada'],
+                    datasets: [{
+                        data: [cargada, noCargada],
+                        backgroundColor: [colors.yellow, colors.lightBlue],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function renderChartContacto(data) {
+            // Col G (index 6)
+            let contactado = 0, noExitoso = 0;
+            data.forEach(row => {
+                const val = row[6] ? row[6].trim().toUpperCase() : '';
+                if(val === 'CONTACTADO') contactado++;
+                else if(val === 'CONTACTADO NO EXITOSO') noExitoso++;
+            });
+
+            const ctx = document.getElementById('chart-contacto').getContext('2d');
+            if(appState.charts.contacto) appState.charts.contacto.destroy();
+
+            appState.charts.contacto = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Contactado', 'Contacto No Exitoso'],
+                    datasets: [{
+                        data: [contactado, noExitoso],
+                        backgroundColor: [colors.yellow, colors.darkBlue],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function renderChartDistribucion(data) {
+            // Col H (index 7)
+            let atribuible = 0, noAtribuible = 0, sinDisponer = 0;
+            data.forEach(row => {
+                const val = row[7] ? row[7].trim().toUpperCase() : '';
+                if(val === 'ATRIBUIBLE') atribuible++;
+                else if(val === 'NO ATRIBUIBLE') noAtribuible++;
+                else if(val === 'SIN DISPONER') sinDisponer++;
+            });
+
+            const ctx = document.getElementById('chart-distribucion').getContext('2d');
+            if(appState.charts.distribucion) appState.charts.distribucion.destroy();
+
+            appState.charts.distribucion = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Atribuible', 'No Atribuible', 'Sin Disponer'],
+                    datasets: [{
+                        label: 'Saldos Liquidados',
+                        data: [atribuible, noAtribuible, sinDisponer],
+                        backgroundColor: [colors.blue, colors.darkBlue, colors.red],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Make it horizontal
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: true, color: '#f3f4f6' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // --- Tab 2: Table & Search Logic ---
+
+        // Setup Search Listener
+        document.getElementById('search-nss-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') executeSearch();
+        });
+        document.getElementById('btn-search').addEventListener('click', executeSearch);
+
+        function executeSearch() {
+            const query = document.getElementById('search-nss-input').value.trim();
+            appState.searchQuery = query;
+            appState.pagination.page = 1; // Reset to page 1 on search
+            
+            if(query !== '') {
+                // Find exact match to open modal directly
+                const exactMatch = appState.dataTab2.find(row => row[1] && row[1].toString().trim() === query);
+                if(exactMatch) {
+                    openWorkerModal(exactMatch);
+                }
+            }
+            updateTable();
+        }
+
+        function updateTable() {
+            let data = appState.dataTab2;
+            
+            // Apply Search Filter
+            if (appState.searchQuery) {
+                const q = appState.searchQuery.toLowerCase();
+                data = data.filter(row => 
+                    (row[1] && row[1].toString().toLowerCase().includes(q)) || // NSS
+                    (row[2] && row[2].toString().toLowerCase().includes(q))    // Nombre
+                );
+            }
+
+            // Apply Sort
+            if (appState.sort.column !== null) {
+                const col = appState.sort.column;
+                const dir = appState.sort.direction === 'asc' ? 1 : -1;
+
+                data.sort((a, b) => {
+                    let valA = a[col] || '';
+                    let valB = b[col] || '';
+
+                    // Ordenar Saldo (Moneda) numéricamente
+                    if (col === 18) {
+                        valA = parseFloat(valA.toString().replace(/[^0-9.-]+/g,"")) || 0;
+                        valB = parseFloat(valB.toString().replace(/[^0-9.-]+/g,"")) || 0;
+                        return (valA - valB) * dir;
+                    } 
+                    // Ordenar Evento numéricamente
+                    else if (col === 0) {
+                        valA = parseFloat(valA) || 0;
+                        valB = parseFloat(valB) || 0;
+                        return (valA - valB) * dir;
+                    }
+
+                    // Ordenar Alfabéticamente (Nombre, NSS, etc.)
+                    valA = valA.toString().toLowerCase();
+                    valB = valB.toString().toLowerCase();
+                    if (valA < valB) return -1 * dir;
+                    if (valA > valB) return 1 * dir;
+                    return 0;
+                });
+            }
+
+            appState.pagination.total = data.length;
+            const totalPages = Math.ceil(appState.pagination.total / appState.pagination.limit) || 1;
+            
+            // Validate current page
+            if (appState.pagination.page > totalPages) appState.pagination.page = totalPages;
+            
+            const start = (appState.pagination.page - 1) * appState.pagination.limit;
+            const end = start + appState.pagination.limit;
+            const currentData = data.slice(start, end);
+
+            renderTableBody(currentData);
+            updatePaginationUI(start, end, totalPages);
+        }
+
+        function renderTableBody(data) {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            if(data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">No se encontraron resultados para la búsqueda actual.</td></tr>`;
+                return;
+            }
+
+            data.forEach((row, index) => {
+                // Mapping: A:0(Evt), B:1(NSS), C:2(Nombre), L:11(Resolucion), S:18(Saldo), U:20(Estado)
+                const tr = document.createElement('tr');
+                tr.className = "cursor-pointer";
+                tr.onclick = () => openWorkerModal(row);
+                
+                // Format currency gently
+                let saldoStr = row[18] ? row[18] : '-';
+                if(!isNaN(parseFloat(saldoStr.replace(/[^0-9.-]+/g,"")))) {
+                    saldoStr = '$' + parseFloat(saldoStr.replace(/[^0-9.-]+/g,"")).toLocaleString('es-MX', {minimumFractionDigits: 2});
+                }
+
+                tr.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-brand-darkBlue font-medium">${row[0] || '-'}</td>
+                    <td class="px-4 py-3 whitespace-nowrap font-mono text-gray-600">${row[1] || '-'}</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><div class="text-sm font-medium text-gray-900 truncate max-w-[200px]" title="${row[2] || '-'}">${row[2] || '-'}</div></td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">${row[11] || '-'}</span>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-green-600 font-medium">${saldoStr}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-gray-500 text-sm">${row[20] || '-'}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-center text-sm font-medium">
+                        <button class="text-brand-lightBlue hover:text-brand-blue flex items-center justify-center w-full">
+                            <i class="ph ph-eye text-lg"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updatePaginationUI(start, end, totalPages) {
+            const actualEnd = Math.min(end, appState.pagination.total);
+            const actualStart = appState.pagination.total === 0 ? 0 : start + 1;
+            
+            document.getElementById('table-info').innerText = `${appState.pagination.total} registros en total`;
+            document.getElementById('pagination-info').innerHTML = `Mostrando <span class="font-medium">${actualStart}</span> a <span class="font-medium">${actualEnd}</span> de <span class="font-medium">${appState.pagination.total}</span> resultados`;
+
+            // Buttons state
+            const prevDisabled = appState.pagination.page === 1;
+            const nextDisabled = appState.pagination.page === totalPages;
+
+            const btnPrev = document.getElementById('btn-prev');
+            btnPrev.disabled = prevDisabled;
+            btnPrev.className = prevDisabled 
+                ? 'flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 bg-gray-50 text-gray-400 font-bold text-xl cursor-not-allowed'
+                : 'flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 bg-white text-brand-darkBlue font-bold text-xl hover:bg-gray-100 transition-colors cursor-pointer';
+
+            const btnNext = document.getElementById('btn-next');
+            btnNext.disabled = nextDisabled;
+            btnNext.className = nextDisabled 
+                ? 'flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 bg-gray-50 text-gray-400 font-bold text-xl cursor-not-allowed'
+                : 'flex items-center justify-center w-10 h-10 rounded-lg border border-gray-300 bg-white text-brand-darkBlue font-bold text-xl hover:bg-gray-100 transition-colors cursor-pointer';
+        }
+
+        // Pagination Listeners
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            if(appState.pagination.page > 1) {
+                appState.pagination.page--;
+                updateTable();
+            }
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            const totalPages = Math.ceil(appState.pagination.total / appState.pagination.limit);
+            if(appState.pagination.page < totalPages) {
+                appState.pagination.page++;
+                updateTable();
+            }
+        });
+
+        // Sorting Logic
+        function sortTable(colIndex) {
+            // Si hacemos clic en la misma columna, cambiamos la dirección, si no, ordenamos ascendente por defecto
+            if (appState.sort.column === colIndex) {
+                appState.sort.direction = appState.sort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                appState.sort.column = colIndex;
+                appState.sort.direction = 'asc';
+            }
+            appState.pagination.page = 1; // Reseteamos a la página 1 tras ordenar
+            updateSortIcons();
+            updateTable();
+        }
+
+        function updateSortIcons() {
+            // Restaurar iconos por defecto
+            document.querySelectorAll('.sort-icon').forEach(icon => {
+                icon.className = 'sort-icon ph ph-arrows-down-up text-gray-400';
+            });
+
+            // Resaltar la columna ordenada
+            if (appState.sort.column !== null) {
+                const icon = document.getElementById(`sort-icon-${appState.sort.column}`);
+                if (icon) {
+                    icon.className = appState.sort.direction === 'asc'
+                        ? 'sort-icon ph ph-sort-ascending text-brand-yellow font-bold text-lg'
+                        : 'sort-icon ph ph-sort-descending text-brand-yellow font-bold text-lg';
+                }
+            }
+        }
+
+        // --- Modal Logic ---
+
+        function openWorkerModal(data) {
+            // data is an array representing the CSV row
+            // Mapping Indices based on prompt:
+            // Panel 1: A(0), B(1), C(2), D(3), E(4), F(5), G(6), H(7), I(8), J(9), K(10)
+            document.getElementById('mdl-evento').innerText = data[0] || '-';
+            document.getElementById('mdl-nss').innerText = data[1] || '-';
+            document.getElementById('mdl-nombre').innerText = data[2] || '-';
+            document.getElementById('mdl-edad').innerText = data[3] || '-';
+            document.getElementById('mdl-regimen').innerText = data[4] || '-';
+            document.getElementById('mdl-actividad').innerText = data[5] || '-';
+            document.getElementById('mdl-expediente').innerText = data[6] || '-';
+            document.getElementById('mdl-marca').innerText = data[7] || '-';
+            document.getElementById('mdl-descripcion').innerText = data[8] || '-';
+            document.getElementById('mdl-semanas').innerText = data[9] || '-';
+            document.getElementById('mdl-afiliacion').innerText = data[10] || '-';
+
+            // Panel 2: L(11), P(15), Q(16), R(17), S(18), T(19)
+            document.getElementById('mdl-resolucion').innerText = data[11] || '-';
+            document.getElementById('mdl-seguro').innerText = data[15] || '-';
+            document.getElementById('mdl-pension').innerText = data[16] || '-';
+            document.getElementById('mdl-rango').innerText = data[17] || '-';
+            
+            let saldoStr = data[18] ? data[18] : '-';
+            if(!isNaN(parseFloat(saldoStr.replace(/[^0-9.-]+/g,"")))) {
+                saldoStr = '$' + parseFloat(saldoStr.replace(/[^0-9.-]+/g,"")).toLocaleString('es-MX', {minimumFractionDigits: 2});
+            }
+            document.getElementById('mdl-saldo').innerText = saldoStr;
+            document.getElementById('mdl-subcuenta').innerText = data[19] || '-';
+
+            // Panel 3: U(20), V(21), W(22), X(23), Y(24), Z(25)
+            document.getElementById('mdl-estado').innerText = data[20] || '-';
+            document.getElementById('mdl-municipio').innerText = data[21] || '-';
+            document.getElementById('mdl-tienda').innerText = data[22] || '-';
+            document.getElementById('mdl-region').innerText = data[23] || '-';
+            document.getElementById('mdl-coordinacion').innerText = data[24] || '-';
+            document.getElementById('mdl-division').innerText = data[25] || '-';
+
+            // Bottom Status: AA(26), AB(27)
+            const statusContacto = data[26] ? data[26].trim().toUpperCase() : '-';
+            const statusServicio = data[27] ? data[27].trim().toUpperCase() : '-';
+            
+            const elContacto = document.getElementById('mdl-status-contacto');
+            const iconContacto = document.getElementById('icon-contacto');
+            elContacto.innerText = statusContacto;
+            
+            if(statusContacto === 'CONTACTADO') {
+                elContacto.className = "font-bold text-sm text-green-600";
+                iconContacto.className = "p-2 rounded-full bg-green-100 text-green-600";
+                iconContacto.innerHTML = '<i class="ph ph-phone-call text-xl"></i>';
+            } else if(statusContacto.includes('NO EXITOSO')) {
+                elContacto.className = "font-bold text-sm text-red-600";
+                iconContacto.className = "p-2 rounded-full bg-red-100 text-red-600";
+                iconContacto.innerHTML = '<i class="ph ph-phone-disconnect text-xl"></i>';
+            } else {
+                elContacto.className = "font-bold text-sm text-gray-800";
+                iconContacto.className = "p-2 rounded-full bg-gray-100 text-gray-500";
+                iconContacto.innerHTML = '<i class="ph ph-phone text-xl"></i>';
+            }
+
+            const elServicio = document.getElementById('mdl-status-servicio');
+            const iconServicio = document.getElementById('icon-servicio');
+            elServicio.innerText = statusServicio;
+            
+            if(statusServicio === 'SERVICIO REALIZADO') {
+                elServicio.className = "font-bold text-sm text-green-600";
+                iconServicio.className = "p-2 rounded-full bg-green-100 text-green-600";
+                iconServicio.innerHTML = '<i class="ph ph-check-circle text-xl"></i>';
+            } else if(statusServicio === 'SIN DISPONER') {
+                elServicio.className = "font-bold text-sm text-red-600";
+                iconServicio.className = "p-2 rounded-full bg-red-100 text-red-600";
+                iconServicio.innerHTML = '<i class="ph ph-warning-circle text-xl"></i>';
+            } else {
+                elServicio.className = "font-bold text-sm text-gray-800";
+                iconServicio.className = "p-2 rounded-full bg-gray-100 text-gray-500";
+                iconServicio.innerHTML = '<i class="ph ph-briefcase text-xl"></i>';
+            }
+
+            // Show modal
+            document.getElementById('worker-modal').classList.remove('hidden');
+        }
+
+        // Close Modal
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+            document.getElementById('worker-modal').classList.add('hidden');
+        });
+        
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+            if(e.target === document.getElementById('modal-backdrop')) {
+                document.getElementById('worker-modal').classList.add('hidden');
+            }
+        });
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initApp);
+
+    </script>
+</body>
+</html>
